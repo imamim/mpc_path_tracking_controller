@@ -59,7 +59,7 @@ The closed-loop system is implemented in Simulink using the **Vehicle Body 3DOF 
 
 #### Key Observations
 - **Nominal Baseline ($60\text{ km/h},\; \mu = 0.9$):** Tightly tracks the $3.7\text{ m}$ DLC with $\text{RMS } e_y = 0.019\text{ m}$, $\max \vert{}e_y\vert{} = 0.047\text{ m}$, smooth yaw response ($\vert{}\psi\vert{} \approx 8.7^\circ$, $\vert{}r\vert{} \approx 9.5^\circ/\text{s}$), minimal sideslip ($\vert{}\beta\vert{} \approx 0.21^\circ$), and modest steering effort ($\vert{}\delta_f\vert{} \approx 1.5^\circ$).
-- **High-Speed / Reduced-$\mu$ ($90\text{ km/h},\; \mu = 0.6$):** Sideslip and steering effort increase substantially ($\vert{}\beta\vert{} \approx 1.6^\circ$, $\vert{}r\vert{} \approx 15^\circ/\text{s}$, $\vert{}\delta_f\vert{} \approx 2.0^\circ$) with underdamped return-lane behavior. Because the Simulink 3DOF block scales cornering stiffness linearly with $\mu$ rather than enforcing hard nonlinear tire saturation ($\vert{}F_y\vert{} \le \mu F_z$), it remains more damped than the paper's veDYNA co-simulation.
+- **High-Speed / Reduced- $\mu$ ($90\text{ km/h},\; \mu = 0.6$):** Sideslip and steering effort increase substantially ($\vert{}\beta\vert{} \approx 1.6^\circ$, $\vert{}r\vert{} \approx 15^\circ/\text{s}$, $\vert{}\delta_f\vert{} \approx 2.0^\circ$) with underdamped return-lane behavior. Because the Simulink 3DOF block scales cornering stiffness linearly with $\mu$ rather than enforcing hard nonlinear tire saturation ($\vert{}F_y\vert{} \le \mu F_z$), it remains more damped than the paper's veDYNA co-simulation.
 - **Closed-Loop Pole Migration (`stability_analysis.m`):** For a fixed gain designed at $60\text{ km/h}$, closed-loop poles remain inside the unit circle at nominal speeds ($\rho = 0.9456$ at $60\text{ km/h}$, $\rho = 0.9713$ at $90\text{ km/h}$) but migrate outside $\vert{}z\vert{} = 1$ at extreme speeds ($\rho = 1.0020$ at $200\text{ km/h}$).
 
 ![Simulink Architecture](assets/simulink_architecture.png)
@@ -79,7 +79,7 @@ The closed-loop system is implemented in Simulink using the **Vehicle Body 3DOF 
 - **Horizon & Sampling Frequency Sensitivity:** Test the controller across different prediction/control horizons ($P$, $M$) and sampling rates ($f_s$) to evaluate the trade-off between tracking accuracy, steering smoothness, and real-time computation load.
 - **ZOH Discretization:** Replace the current Forward Euler discretization ($A_c = I + T_s A$, $B_c = T_s B$) in the MPC solver with exact Zero-Order Hold (ZOH) discretization of $(A, B, C)$ to preserve inter-sample coupling and improve numerical stability, especially at low speeds.
 - **Integral Action:** Add integral action (e.g., incremental steering $\Delta \delta_f$ formulation) to eliminate steady-state lateral tracking offset under persistent crosswinds or constant-curvature turns.
-- **Nonlinear Tire & Road Model:** Incorporate a nonlinear tire model (such as Pacejka Magic Formula) with friction-bounded lateral force limits ($|F_y| \le \mu F_z$) to capture tire saturation on high-speed and low-$\mu$ maneuvers.
+- **Nonlinear Tire & Road Model:** Incorporate a nonlinear tire model (such as Pacejka Magic Formula) with friction-bounded lateral force limits ($|F_y| \le \mu F_z$) to capture tire saturation on high-speed and low- $\mu$ maneuvers.
 - **Double-Track Vehicle Model:** Upgrade the single-track (bicycle) plant to a higher-fidelity double-track (four-wheel) vehicle dynamics model to account for lateral load transfer, individual wheel forces, and roll effects.
 
 ## 📂 Repository Structure
