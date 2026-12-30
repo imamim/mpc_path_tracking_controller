@@ -1,4 +1,4 @@
-# mpc_path_tracking_agv
+# Model Predictive Path Tracking Controller for Ground Vehicles
 
 MATLAB/Simulink implementation, theoretical audit, and closed-loop stability analysis for the article titled *"MPC-Based Path Tracking Controller Design for Autonomous Ground Vehicles"*.
 
@@ -40,7 +40,6 @@ A rigorous mathematical audit of Shen et al. (2017) revealed several algebraic a
 | Paper Section | Identified Flaw | Technical Impact & Correction |
 | :--- | :--- | :--- |
 | **Sec. 3.3 (Eq. 21 & Fig. 4)** | Closed-loop matrix writes $M$ instead of $M^{-1}$, omits receding-horizon selector $e_1^T = [1, 0, \dots, 0]$, and has incompatible matrix dimensions ($B_c S_x M N$). | Formula is dimensionally invalid as printed. Reformulated properly via $A_{cl} = A_c - B_c K_x$ with Schur stability criterion $\rho(A_{cl}) < 1$. |
-| **Sec. 3.3 (Terminology)** | States that unit-circle eigenvalues correspond to roots *"on the left of the real axis"*. | Confuses the $s$-plane LHP (left of the **imaginary** axis) with the real axis; stability analysis also covers only a single nominal speed. |
 | **Sec. 3.4 (Eq. 8 vs. 22–26)** | Assumes $(C_c B_c)^{-1}$ exists for deadbeat static-error proof, yet Euler discretization gives $C_c B_c = T_s C B = 0$ identically. | Makes $S_u^{-1}$ and $(C_c B_c)^{-1}$ singular/undefined under Euler; exact ZOH discretization is required for $C_c B_c \neq 0$. |
 | **Sec. 3.4 (Eq. 19, 22–23)** | Incorrectly distributes matrix inverse over a sum: $(I + S_e^T S_e)^{-1} \neq I + (S_e^T S_e)^{-1}$. Furthermore, the last row of $S_e$ (`[0 ... 0 1]`) penalizes $y(k+P)^2$. | Zero-error proof is algebraically invalid, and the biased $S_e$ row induces offset when $\Gamma_e > 0$. Replaced with an unbiased $(P-1)\times P$ difference matrix. |
 | **Architecture & Constraints** | Fig. 3 routes vehicle lateral position $y(k)$ into the inner steering motor loop; steering bounds are mentioned in text but omitted from Eq. (17). | Physically, the inner loop feeds back actual steering angle $\delta_{f,\text{act}}$. Unconstrained analytical solve achieves fast execution but lacks hard actuator/slip limits. |
@@ -52,7 +51,7 @@ The closed-loop system is implemented in Simulink using the **Vehicle Body 3DOF 
 #### Vehicle & Controller Parameters
 - **Mass ($m$) / Yaw Inertia ($I_z$):** $1723\text{ kg}$ / $4175\text{ kg}\cdot\text{m}^2$
 - **CoG to Axle Distances ($a$ / $b$):** $1.232\text{ m}$ / $1.468\text{ m}$
-- **Cornering Stiffness ($C_f$ / $C_r$, per wheel):** $-66.9\text{ kN/rad}$ / $-62.7\text{ kN/rad}$ *(mapped to positive per-axle $C_{y,f} = 133.8\text{ kN/rad}$, $C_{y,r} = 125.4\text{ kN/rad}$ in Simulink)*
+- **Cornering Stiffness ($C_f$ / $C_r$, per wheel):** $-66.9\text{ kN/rad}$ / $-62.7\text{ kN/rad}$ (mapped to positive per-axle $C_{y,f} = 133.8\text{ kN/rad}$, $C_{y,r} = 125.4\text{ kN/rad}$ in Simulink)
 - **Sampling Rate & Horizons:** $f_s = 50\text{ Hz}$ ($T_s = 0.02\text{ s}$), $P = 50$ ($1.0\text{ s}$), $M = 10$ ($0.2\text{ s}$)
 - **Cost Weights:** $\Gamma_y = 1.0\,I_{50}$, $\Gamma_u = 3.0\,I_{10}$, $\Gamma_e = 1.5\,I_{49}$
 - **Reference Maneuver:** Parametric $C^2$ minimum-jerk DLC ($Y_{\text{offset}} = 3.7\text{ m}$, $L_{\text{entry}} = L_{\text{exit}} = 45\text{ m}$)
@@ -64,13 +63,16 @@ The closed-loop system is implemented in Simulink using the **Vehicle Body 3DOF 
 - **Closed-Loop Pole Migration (`stability_analysis.m`):** For a fixed gain designed at $60\text{ km/h}$, closed-loop poles remain inside the unit circle at nominal speeds ($\rho = 0.9456$ at $60\text{ km/h}$, $\rho = 0.9713$ at $90\text{ km/h}$) but migrate outside $\vert{}z\vert{} = 1$ at extreme speeds ($\rho = 1.0020$ at $200\text{ km/h}$).
 
 ![Simulink Architecture](assets/simulink_architecture.png)
+
 *Figure 1: Hybrid 50 Hz Simulink closed-loop architecture (Vehicle Body 3DOF plant, inertial state reconstruction, ZOH discretization, local reference preview, and online analytical MPC).*
 
 ![Baseline Simulation Results](assets/results_60kmh_mu09.png)
-*Figure 2: Closed-loop DLC tracking performance and vehicle states ($v_x, Y, \psi, \beta, r, \delta_f$) at $60\text{ km/h}$, $\mu = 0.9$.*
+
+*Figure 2: Closed-loop DLC tracking performance and vehicle states (vₓ, Y, ψ, β, r, δf) at 60 km/h, μ = 0.9.*
 
 ![Pole Migration Analysis](assets/pole_migration.png)
-*Figure 3: Discrete-time closed-loop eigenvalue distribution and speed-induced pole migration across the unit circle $\vert{}z\vert{} = 1$.*
+
+*Figure 3: Discrete-time closed-loop eigenvalue distribution and speed-induced pole migration across the unit circle |z| = 1.*
 
 ## 📂 Repository Structure
 
