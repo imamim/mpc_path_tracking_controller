@@ -78,9 +78,9 @@ The closed-loop system is implemented in Simulink using the **Vehicle Body 3DOF 
 
 - **Horizon & Sampling Frequency Sensitivity:** Test the controller across different prediction/control horizons ($P$, $M$) and sampling rates ($f_s$) to evaluate the trade-off between tracking accuracy, steering smoothness, and real-time computation load.
 - **ZOH Discretization:** Replace the current Forward Euler discretization ($A_c = I + T_s A$, $B_c = T_s B$) in the MPC solver with exact Zero-Order Hold (ZOH) discretization of $(A, B, C)$ to preserve inter-sample coupling and improve numerical stability, especially at low speeds.
-- **Integral Action:** Add integral action (e.g., incremental steering $\Delta \delta_f$ formulation) to eliminate steady-state lateral tracking offset under persistent crosswinds or constant-curvature turns.
-- **Nonlinear Tire & Road Model:** Incorporate a nonlinear tire model (such as Pacejka Magic Formula) with friction-bounded lateral force limits ($|F_y| \le \mu F_z$) to capture tire saturation on high-speed and low- $\mu$ maneuvers.
-- **Double-Track Vehicle Model:** Upgrade the single-track (bicycle) plant to a higher-fidelity double-track (four-wheel) vehicle dynamics model to account for lateral load transfer, individual wheel forces, and roll effects.
+- **Integral Action:** Add integral action (e.g., incremental steering $\Delta \delta_f$ formulation) to eliminate steady-state lateral tracking offset under persistent crosswinds or constant-curvature turns. Which means that augment state space formulation. It is preferred to preserve the analytical solvability of the MPC optimization problem.
+- **Nonlinear Tire & Road Model:** Incorporate a nonlinear tire model (such as Pacejka Magic Formula) with friction-bounded lateral force limits ($|F_y| \le \mu F_z$).
+- **Double-Track Vehicle Model:** Upgrade the single-track (bicycle) plant to a higher-fidelity double-track (four-wheel) vehicle dynamics model to account for lateral load transfer.
 
 ## 📂 Repository Structure
 
